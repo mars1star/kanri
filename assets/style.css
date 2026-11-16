@@ -62,3 +62,42 @@ body{background:#f8f6f6}.sidebar{background:#fff}.brand-icon,.primary{background
   .target-view-switch button,.modal-heading .icon-button{min-height:44px;min-width:44px}
   .matrix-row input{font-size:16px;min-height:44px}
 }
+
+/* Two-row carousels with clearer inventory cards. */
+.section-heading h2{flex-wrap:wrap}.section-caption{flex-basis:100%;font-size:10px;font-weight:500;letter-spacing:.02em;color:var(--muted);margin-top:3px}
+.summary,.location-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-template-columns:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding-inline:3px;-webkit-overflow-scrolling:touch;gap:14px;padding:4px 3px 16px}
+.summary{grid-auto-columns:calc((100% - 56px)/5)}.location-grid{grid-auto-columns:calc((100% - 28px)/3)}
+.summary .stat,.location-card{scroll-snap-align:start;border:1px solid #e8e2e3;box-shadow:0 4px 16px #35202a08;background:#fff;border-radius:14px;min-width:0}
+.summary .stat{border-top:1px solid #e8e2e3!important;padding:16px;text-align:left;position:relative;overflow:hidden}
+.summary .stat:before{content:"";position:absolute;top:16px;left:0;width:3px;height:25px;border-radius:0 3px 3px 0;background:#c51f35}
+.summary .stat .stat-top{font-size:12px;font-weight:700;color:#51484b}.summary .stat .stat-top svg{color:#c51f35;width:17px;height:17px}
+.summary .stat .stat-number{font-size:32px;letter-spacing:-.04em;color:#231d21;margin:14px 0 12px;line-height:1.1;font-weight:750}
+.summary .stat .stat-number small{font-size:11px;color:#81777a}.summary .stat .target-line{border-top:1px solid #f0ebed;padding-top:10px;flex-wrap:wrap;gap:7px;min-height:30px}
+.summary .stat .summary-target{font-size:10px;gap:5px;color:#77666c}.summary .stat .summary-target strong{font-size:18px;color:#45383e}
+.summary .stat .target-line .difference{padding:3px 6px;background:#faf5f6;border-radius:5px}.summary .stat .target-line .difference strong{font-size:14px}.summary .stat .target-line .difference small{font-size:9px}
+.summary .places-stat{background:#fff4f5}.location-card{display:flex;flex-direction:column;overflow:hidden}
+.location-card .location-header{padding:16px;gap:11px;background:linear-gradient(115deg,#fff5f6,#fff);border-bottom:1px solid #f0e6e9;align-items:center}
+.location-card .place-icon{width:38px;height:38px;background:#c51f35;color:#fff;border-radius:11px}.location-card .location-header h3{font-size:16px;font-weight:800;letter-spacing:.01em;line-height:1.4}
+.location-card .floor-badge{background:#fff;color:#9f5263;border:1px solid #edd9de;font-size:9px;padding:2px 6px;margin-bottom:4px}
+.location-card .place-number{font-size:11px;font-weight:700;color:#b7a6ac;align-self:center;padding:0}
+.location-card .stock-list{padding:0 16px 8px;flex:1}.stock-list-heading{display:flex;justify-content:space-between;padding:11px 0 7px;color:#9a858d;font-size:9px;font-weight:700;letter-spacing:.04em}
+.location-card .stock-row{display:grid;grid-template-columns:minmax(68px,1fr) auto;gap:10px;align-items:center;padding:10px 0;min-height:48px;border-top:1px solid #f2edef}
+.location-card .stock-row>span:first-child{font-size:12px;font-weight:650;color:#52444b;padding:0;overflow-wrap:anywhere}
+.location-card .stock-count{display:grid;grid-template-columns:54px 76px;gap:4px 10px;align-items:center;justify-content:end}
+.location-card .stock-count>b{justify-content:flex-end;font-size:22px;gap:3px;letter-spacing:-.04em;color:#262027}.location-card .stock-count>b small{font-size:9px;min-width:0;color:#93848b}
+.location-card .inline-target{display:flex;align-items:baseline;justify-content:flex-end;gap:3px;border:0;background:#f8f5f6;padding:5px 6px;border-radius:6px;font-size:9px;color:#937780}
+.location-card .inline-target strong{font-size:17px;color:#7b4a59;margin:0;letter-spacing:-.03em}.location-card .stock-count em{grid-column:1/-1;justify-content:flex-end;gap:4px}.location-card .stock-count em strong{font-size:14px}.location-card .stock-count em small{font-size:9px}
+.location-card .location-actions{padding:9px 10px;border-top:1px solid #efe6e9;background:#fcfafb;gap:6px;flex-wrap:nowrap}.location-card .location-actions button{min-height:40px;padding:7px 9px;border-radius:7px;font-size:10px;color:#8b4d5c;justify-content:center;flex:1;white-space:nowrap}.location-card .location-actions button:hover{background:#f5e7eb}.location-card .location-actions button:last-child{background:#c51f35;color:#fff}
+.summary-tools>button,.carousel-controls>button[aria-label="前の場所"],.carousel-controls>button[aria-label="次の場所"]{display:grid;min-width:40px;min-height:40px;flex:0 0 auto;border-radius:10px}
+@media(max-width:1100px){.summary{grid-auto-columns:calc((100% - 28px)/3)}.location-grid{grid-auto-columns:calc((100% - 14px)/2)}}
+@media(max-width:600px){
+  .summary{grid-auto-columns:47%;grid-template-rows:repeat(2,auto);gap:10px}.location-grid{grid-auto-columns:94%;grid-template-rows:repeat(2,auto);gap:12px}
+  .summary .stat{padding:13px}.summary .stat .stat-top{font-size:11px}.summary .stat .stat-number{font-size:29px;margin:12px 0 10px}.summary .stat .summary-target strong{font-size:16px}
+  .section-heading h2{font-size:15px}.section-caption{font-size:9px}.item-summary-heading{gap:12px}.summary-tools{flex-wrap:wrap;justify-content:flex-end}.summary-tools .compact-search{flex-basis:100%;order:-1}
+  .summary-tools>button,.carousel-controls>button[aria-label="前の場所"],.carousel-controls>button[aria-label="次の場所"]{display:grid;width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px}
+  .inventory-section>.section-heading .carousel-controls{width:100%;justify-content:flex-end}.carousel-controls .target-shortcut{margin-right:auto;min-height:44px;font-size:11px}
+  .location-card .location-header{padding:14px}.location-card .location-header h3{font-size:16px}.location-card .stock-list{padding:0 14px 8px}.location-card .stock-row{padding:9px 0}.location-card .location-actions button{min-height:44px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.summary,.location-grid{scroll-behavior:auto}.stat{transition:none}}
+.carousel-controls>button.target-shortcut{display:inline-flex;width:auto;height:auto;flex:0 0 auto;min-height:40px;padding:9px 12px;gap:6px}
+@media(max-width:600px){.carousel-controls>button.target-shortcut{min-height:44px;margin-right:auto}}
