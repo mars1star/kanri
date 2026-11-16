@@ -88,7 +88,13 @@ export default function Home() {
     return ()=>data.subscription.unsubscribe();
   },[refresh]);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(""), 6000); return () => clearTimeout(t); }, [toast]);
-  useEffect(() => { if (mode) dialog.current?.showModal(); else dialog.current?.close(); }, [mode]);
+  useEffect(() => {
+    if (!mode) { dialog.current?.close(); return; }
+    dialog.current?.showModal();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [mode]);
   function open(next: Mode, place?: string, itemId?: string) {
     if (!snapshot) return;
     formRevision.current = snapshot.revision;
@@ -101,7 +107,7 @@ export default function Home() {
     if(next==="transfer") setBatchDraft(Object.fromEntries(snapshot.data.items.map(i=>[i.id,"0"])));
     if(next==="targets") {
       setTargetDraft({});
-      setTargetView(place ? "place" : "all");
+      setTargetView(place || window.matchMedia("(max-width: 600px)").matches ? "place" : "all");
     }
     setNote(""); setBulkText(""); setFormError(""); setUncertain(false); pending.current = null; setMode(next);
   }

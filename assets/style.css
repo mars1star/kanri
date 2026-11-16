@@ -40,3 +40,25 @@ body{background:#f8f6f6}.sidebar{background:#fff}.brand-icon,.primary{background
 .summary{grid-template-rows:repeat(2,auto);grid-auto-columns:calc((100% - 40px)/5)}.location-grid{grid-template-rows:repeat(2,auto);grid-auto-columns:calc((100% - 24px)/3);gap:12px}.location-header{padding:12px 13px 9px}.place-icon{width:30px;height:30px}.location-header h3{font-size:12px}.floor-badge{font-size:8px;padding:2px 6px}.stock-list{padding:0 13px 7px}.stock-row{padding:7px 0;min-height:42px}.stock-row>span{font-size:10px}.stock-row b{font-size:18px}.inline-target{font-size:10px}.inline-target strong{font-size:16px}.stock-count em strong{font-size:16px}.location-actions{padding:8px 11px}.location-actions button{font-size:9px}.drag-help{margin:-7px 0 9px;color:var(--muted);font-size:9px}.draggable-row{grid-template-columns:auto minmax(0,1fr) auto!important;cursor:grab}.draggable-row:active{cursor:grabbing}.drag-handle{display:grid;place-items:center;color:#9a7c82;padding:8px 4px;touch-action:none}.drag-handle:hover{color:#c51f35}@media(max-width:1000px){.summary{grid-auto-columns:calc((100% - 20px)/3)}.location-grid{grid-auto-columns:calc((100% - 12px)/2)}}@media(max-width:600px){.summary{grid-auto-columns:calc((100% - 8px)/2);gap:8px}.location-grid{grid-auto-columns:90%;gap:10px}.location-header{padding:10px 11px 8px}.stock-list{padding:0 11px 6px}.stock-row{padding:6px 0}.location-actions{padding:7px 10px}}
 
 .target-editor-tools{display:grid;gap:6px;margin:0 0 16px}.target-view-switch{display:flex;gap:6px;flex-wrap:wrap}.target-view-switch button{padding:10px 16px;border:1px solid var(--line);border-radius:8px;background:white;font-size:12px;font-weight:700}.target-view-switch button[aria-pressed="true"]{background:var(--green);color:white;border-color:var(--green)}.target-fullscreen .target-place-list{flex:1;min-height:0;max-height:none;overflow-y:auto}.target-place-list .batch-head{background:#fff0f2}.target-place-list .batch-row{flex-shrink:0}.carousel-controls .target-shortcut{display:inline-flex;width:auto;height:auto;padding:8px 10px;gap:5px;white-space:nowrap;font-size:11px}.target-place-list input{font-size:16px}.target-fullscreen .target-editor-tools .input-help{margin:0}@media(max-width:600px){.inventory-section>.section-heading{align-items:flex-start;flex-wrap:wrap}.inventory-section>.section-heading .carousel-controls{flex-wrap:wrap}.target-view-switch button{flex:1;padding:10px 8px}.target-fullscreen fieldset>label{margin-bottom:12px}.location-actions{gap:4px;flex-wrap:wrap}.target-editor-tools{margin-bottom:12px}}
+
+/* On phones, use the page/dialog as the vertical scroll surface. */
+@media(max-width:600px){
+  .summary{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-columns:auto;overflow:visible;scroll-snap-type:none;padding:2px 0 8px}
+  .location-grid{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-columns:auto;overflow:visible;scroll-snap-type:none;padding:2px 0 8px}
+  .summary .stat,.location-card{scroll-snap-align:none;min-width:0}
+  .summary-tools>button,.carousel-controls>button[aria-label="前の場所"],.carousel-controls>button[aria-label="次の場所"]{display:none}
+  .location-actions button{min-height:44px;padding:8px;font-size:11px}
+  dialog{overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+  .target-dialog{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:100%;max-height:100dvh;overflow-x:hidden}
+  .target-fullscreen{height:auto;min-height:100%;overflow:visible;padding:calc(16px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom))}
+  .target-fullscreen .modal-heading,.target-fullscreen h2,.target-fullscreen fieldset{flex-shrink:0}
+  .target-fullscreen fieldset{flex:0 0 auto;min-height:auto}
+  .target-fullscreen .target-place-list,.modal-content .batch-list{flex:none;max-height:none;overflow:visible}
+  .target-fullscreen .target-matrix{flex:none;max-height:none;overflow:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:none}
+  .target-fullscreen .matrix-row>strong,.target-fullscreen .matrix-head>b:first-child{position:sticky;left:0;z-index:1;background:#fff;padding:8px;box-shadow:4px 0 5px #251f2010}
+  .target-fullscreen .matrix-head>b:first-child{background:#fff7f8}
+  .target-fullscreen .batch-head{position:static}
+  .target-fullscreen .submit{position:sticky;bottom:0;z-index:6;margin-top:18px;min-height:48px;box-shadow:0 -6px 16px #fff;border:3px solid white}
+  .target-view-switch button,.modal-heading .icon-button{min-height:44px;min-width:44px}
+  .matrix-row input{font-size:16px;min-height:44px}
+}
