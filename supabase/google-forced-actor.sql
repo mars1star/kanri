@@ -6,10 +6,13 @@ declare
  request_id uuid; expected bigint; change jsonb; kind text; actor text;
  item jsonb; source jsonb; destination jsonb; entry jsonb; items jsonb; places jsonb; counts jsonb; targets jsonb;
  quantity integer; old_count integer; target_count integer; changed_count integer; note text; name text; unit text; floor text; operation text; detail jsonb;
+ presets jsonb; preset jsonb; preset_counts jsonb; preset_index integer; preset_id text;
+ place_ids text[]; item_ids text[]; place_count integer; scope_label text;
 begin
  if auth.uid() is null then raise sqlstate 'PT401' using message='ログインしてください。'; end if;
  member=public.festival_google_member();
- if p_request is null or jsonb_typeof(p_request)<>'object' or octet_length(p_request::text)>12000 then
+ if p_request is null or jsonb_typeof(p_request)<>'object' or
+    octet_length(p_request::text) > (case when p_request#>>'{change,type}'='preset_save' then 550000 else 12000 end) then
   raise sqlstate 'PT400' using message='入力形式が正しくありません。'; end if;
  begin request_id=(p_request->>'id')::uuid; expected=(p_request->>'revision')::bigint;
  exception when others then raise sqlstate 'PT400' using message='登録IDまたは更新番号が正しくありません。'; end;
@@ -28,7 +31,7 @@ begin
   raise sqlstate 'PT403' using message='許可された方法でログインし直してください。';
  end if;
  change=p_request->'change'; kind=change->>'type';
- if jsonb_typeof(change) is distinct from 'object' or kind is null or kind not in ('item','place','bulk_add','adjust','transfer','batch','target','targets','delete_place','delete_item','place_floor','reorder_place','reorder_item') then
+ if jsonb_typeof(change) is distinct from 'object' or kind is null or kind not in ('item','place','bulk_add','adjust','transfer','batch','target','targets','delete_place','delete_item','place_floor','reorder_place','reorder_item','preset_save','preset_apply','preset_delete') then
   raise sqlstate 'PT400' using message='操作が正しくありません。'; end if;
  -- 行ロックで同時操作を直列化。個数の更新と履歴保存は同一トランザクション。
  select * into strict state from public.festival_inventory where id=1 for update;
@@ -40,7 +43,81 @@ begin
  end if;
  if state.revision<>expected then raise sqlstate 'PT409' using message='ほかの人が更新しました。最新の個数を確認して再度登録してください。'; end if;
  items=state.data->'items'; places=state.data->'places'; counts=state.data->'counts'; targets=coalesce(state.data->'targets','{}'::jsonb);
- if kind='bulk_add' then
+ presets=coalesce(state.data->'presets','[]'::jsonb);
+ if kind in ('preset_save','preset_apply','preset_delete') then
+  -- Only a save with no presetId creates a plan. A stale edit must never recreate a deleted plan.
+  if kind='preset_save' and not (change ? 'presetId') then
+   if jsonb_array_length(presets)>=20 then
+    raise sqlstate 'PT400' using message='事前設定は20件まで保存できます。'; end if;
+   preset_id=request_id::text;
+   if exists(select 1 from jsonb_array_elements(presets) v where v->>'id'=preset_id) then
+    raise sqlstate 'PT409' using message='登録IDが重複しています。画面を開き直してください。'; end if;
+  else
+   preset_id=change->>'presetId';
+   select v,ord-1 into preset,preset_index from jsonb_array_elements(presets) with ordinality a(v,ord)
+    where v->>'id'=preset_id;
+   if jsonb_typeof(change->'presetId') is distinct from 'string' or preset is null then
+    raise sqlstate 'PT400' using message='事前設定が見つかりません。'; end if;
+   name=preset->>'name';
+   preset_counts=preset->'counts';
+  end if;
+
+  if kind='preset_save' then
+   name=regexp_replace(change->>'name','^[[:space:]　]+|[[:space:]　]+$','','g');
+   if jsonb_typeof(change->'name') is distinct from 'string' or length(name) not between 1 and 30 then
+    raise sqlstate 'PT400' using message='事前設定の名前を30文字以内で入力してください。'; end if;
+   if exists(select 1 from jsonb_array_elements(presets) v where v->>'id'<>preset_id and normalize(v->>'name',NFKC)=normalize(name,NFKC)) then
+    raise sqlstate 'PT400' using message='同じ名前の事前設定があります。'; end if;
+   preset_counts=change->'counts';
+   if jsonb_typeof(preset_counts) is distinct from 'object' then
+    raise sqlstate 'PT400' using message='事前設定の個数を確認してください。'; end if;
+   place_ids=array(select v->>'id' from jsonb_array_elements(places) v);
+   item_ids=array(select v->>'id' from jsonb_array_elements(items) v);
+   if exists(select 1 from jsonb_each(preset_counts) p where p.key<>all(place_ids) or jsonb_typeof(p.value)<>'object') then
+    raise sqlstate 'PT400' using message='事前設定の場所を確認してください。'; end if;
+   if exists(select 1 from jsonb_each(preset_counts) p cross join lateral jsonb_each(p.value) i
+     where i.key<>all(item_ids) or jsonb_typeof(i.value)<>'number' or i.value::text !~ '^[0-9]{1,5}$') then
+    raise sqlstate 'PT400' using message='備品と個数（0〜99,999の整数）を確認してください。'; end if;
+   -- Empty rows are omitted. An explicit zero is a real setting.
+   select jsonb_object_agg(p.key,p.value) into preset_counts from jsonb_each(preset_counts) p where p.value<>'{}'::jsonb;
+   if preset_counts is null then
+    raise sqlstate 'PT400' using message='事前設定に個数を1つ以上入力してください。'; end if;
+   preset=jsonb_build_object('id',preset_id,'name',name,'counts',preset_counts);
+   if preset_index is null then
+    presets=presets||jsonb_build_array(preset);
+   else
+    presets=jsonb_set(presets,array[preset_index::text],preset,false);
+   end if;
+  elsif kind='preset_delete' then
+   presets=presets-preset_index;
+  end if;
+
+  if kind='preset_apply' then
+   -- Apply the stored values at the checked revision, never client-supplied replacements.
+   if change ? 'from' then
+    select v into source from jsonb_array_elements(places) v where v->>'id'=change->>'from';
+    if jsonb_typeof(change->'from') is distinct from 'string' or source is null or not (preset_counts ? (source->>'id')) then
+     raise sqlstate 'PT400' using message='この事前設定に含まれる場所を選んでください。'; end if;
+    preset_counts=jsonb_build_object(source->>'id',preset_counts->(source->>'id'));
+   end if;
+   -- Merge just the changed cells, leaving unconfigured items and other places untouched.
+   with diffs as (
+    select p.key as place_id,jsonb_object_agg(i.key,i.value) as delta,count(*) as cells
+    from jsonb_each(preset_counts) p cross join lateral jsonb_each(p.value) i
+    where coalesce(counts#>array[p.key,i.key],'0'::jsonb)<>i.value group by p.key
+   )
+   select counts||coalesce(jsonb_object_agg(d.place_id,coalesce(counts->d.place_id,'{}'::jsonb)||d.delta),'{}'::jsonb),
+          count(*),coalesce(sum(d.cells),0) into counts,place_count,changed_count from diffs d;
+   if changed_count=0 then raise sqlstate 'PT400' using message='変更する個数がありません。'; end if;
+   scope_label=case when source is null then '全体（'||place_count||'か所）' else source->>'name' end;
+   detail=jsonb_build_object('type',kind,'title','「'||name||'」を適用','description',scope_label||'の現在数を'||changed_count||'件変更しました');
+  else
+   select count(distinct p.key),count(*) into place_count,changed_count
+    from jsonb_each(preset_counts) p cross join lateral jsonb_each(p.value) i;
+   detail=jsonb_build_object('type',kind,'title','事前設定「'||name||'」を'||case when kind='preset_delete' then '削除' else '保存' end,
+    'description',place_count||'か所・'||changed_count||'件の設定。現在数は変わりません');
+  end if;
+ elsif kind='bulk_add' then
   operation=change->>'category';
   if operation not in ('place','item') or jsonb_typeof(change->'additions') is distinct from 'array' or jsonb_array_length(change->'additions') not between 1 and 50 then raise sqlstate 'PT400' using message='追加する一覧を確認してください。'; end if;
   if (case when operation='place' then jsonb_array_length(places) else jsonb_array_length(items) end)+jsonb_array_length(change->'additions')>100 then raise sqlstate 'PT400' using message='登録できる数は100件までです。'; end if;
@@ -125,6 +202,8 @@ begin
   if source is null then raise sqlstate 'PT400' using message='場所が見つかりません。'; end if;
   select coalesce(jsonb_agg(v),'[]'::jsonb) into places from jsonb_array_elements(places) v where v->>'id'<>source->>'id';
   counts=counts-(source->>'id'); targets=targets-(source->>'id');
+  select coalesce(jsonb_agg(jsonb_set(v,'{counts}',(v->'counts')-(source->>'id')) order by ord),'[]'::jsonb)
+   into presets from jsonb_array_elements(presets) with ordinality a(v,ord);
   detail=jsonb_build_object('type',kind,'title',(source->>'name')||'を削除','description','場所と、その場所に登録されていた個数を削除しました');
  elsif kind='delete_item' then
   select v into item from jsonb_array_elements(items) v where v->>'id'=change->>'item';
@@ -134,6 +213,11 @@ begin
   select coalesce(jsonb_agg(v),'[]'::jsonb) into items from jsonb_array_elements(items) v where v->>'id'<>item->>'id';
   select coalesce(jsonb_object_agg(e.key,e.value-(item->>'id')),'{}'::jsonb) into counts from jsonb_each(counts) e;
   select coalesce(jsonb_object_agg(e.key,e.value-(item->>'id')),'{}'::jsonb) into targets from jsonb_each(targets) e;
+  select coalesce(jsonb_agg(jsonb_set(v,'{counts}',(
+    select coalesce(jsonb_object_agg(e.key,e.value-(item->>'id')),'{}'::jsonb)
+    from jsonb_each(v->'counts') e where e.value-(item->>'id')<>'{}'::jsonb
+   )) order by ord),'[]'::jsonb)
+   into presets from jsonb_array_elements(presets) with ordinality a(v,ord);
   detail=jsonb_build_object('type',kind,'title',(item->>'name')||'を削除','description','備品を削除しました');
  elsif kind in ('item','place') then
   name=btrim(coalesce(change->>'name','')); unit=btrim(coalesce(change->>'unit',''));
@@ -178,7 +262,7 @@ begin
    detail=jsonb_build_object('type',kind,'title',(item->>'name')||'を'||quantity||unit||'移動','description',(source->>'name')||' → '||(destination->>'name')||case when note='' then '' else ' ／ '||note end,'quantity',quantity,'unit',unit);
   end if;
  end if;
- update public.festival_inventory set data=jsonb_build_object('places',places,'items',items,'counts',counts,'targets',targets),revision=revision+1 where id=1;
+ update public.festival_inventory set data=state.data||jsonb_build_object('places',places,'items',items,'counts',counts,'targets',targets,'presets',presets),revision=revision+1 where id=1;
  insert into public.festival_activity(id,revision,actor_id,actor_name,request,details) values(request_id,state.revision+1,auth.uid(),actor,p_request,detail);
  delete from public.festival_activity where created_at < now()-interval '2 days' or revision <= state.revision-999;
  return jsonb_build_object('ok',true);

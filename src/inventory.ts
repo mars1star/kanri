@@ -2,7 +2,13 @@ export type Entry = { id: string; name: string };
 export type Item = Entry & { unit: string };
 export type Floor = "1F" | "2F" | "3F" | "4F";
 export type Place = Entry & { floor?: Floor };
-export type Inventory = { places: Place[]; items: Item[]; counts: Record<string, Record<string, number>>; targets?: Record<string, Record<string, number>> };
+export type Counts = Record<string, Record<string, number>>;
+export type Preset = { id: string; name: string; counts: Counts };
+export type Inventory = { places: Place[]; items: Item[]; counts: Counts; targets?: Counts; presets?: Preset[] };
+export type PresetChange =
+  | { type: "preset_save"; name: string; counts: Counts; presetId?: string }
+  | { type: "preset_apply"; presetId: string; from?: string }
+  | { type: "preset_delete"; presetId: string };
 export type Change = {
   type: "transfer" | "adjust" | "batch" | "bulk_add" | "place" | "item" | "delete_place" | "delete_item" | "target" | "targets" | "place_floor" | "reorder_place" | "reorder_item";
   item?: string; from?: string; to?: string; quantity?: number;
@@ -10,7 +16,7 @@ export type Change = {
   operation?: "transfer" | "adjust"; entries?: { item: string; quantity: number }[];
   category?: "place" | "item"; additions?: { name: string; unit?: string }[];
 };
-export type Detail = { type: Change["type"]; title: string; description: string; quantity?: number; unit?: string };
+export type Detail = { type: Change["type"] | PresetChange["type"]; title: string; description: string; quantity?: number; unit?: string };
 export function initialInventory(): Inventory {
   return {
     places: [{ id: "storage", name: "倉庫" }, { id: "gym", name: "体育館" }, { id: "classroom", name: "教室（仮）" }],
