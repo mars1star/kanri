@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import Dashboard, { Difference } from "./Dashboard";
-import { Artwork } from "./Artwork";
 import Presets from './Presets';
 import { Bookmark, ArrowLeftRight, ArrowRight, Boxes, Check, ChevronRight, Clock3, ClipboardList, GripVertical, LayoutGrid, MapPin, Package, Plus, RefreshCw, Search, Settings2, Target, Trash2, UserCircle, Users, X } from "lucide-react";
 import { countAt, type Change, type Detail, type Floor, type Inventory } from "./inventory";
@@ -257,7 +256,6 @@ export default function Home() {
       onCancel={()=>setOverviewItem("")} onClick={e=>{if(e.target===e.currentTarget)setOverviewItem("")}}>
       <div className="overview-content">
         <div className="overview-heading">
-          <Artwork name={overview.name}/>
           <div><h2 id="overview-title">{overview.name}</h2>
             <span>合計 <b>{totalFor(overview.id).toLocaleString()}</b>{overview.unit} ・ 目標 {totalTargetFor(overview.id).toLocaleString()}{overview.unit}</span>
           </div>

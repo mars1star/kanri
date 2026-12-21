@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { ArrowDownToLine, ArrowRight, ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, CircleAlert, Grid2X2, MapPin, Search, SlidersHorizontal, Table2, Target, X } from "lucide-react";
-import { countAt, type Inventory, type Place } from "./inventory";
-import { Artwork } from "./Artwork";
+import { countAt, type Inventory, type Place, type Item } from "./inventory";
 
 type Props = {
   data: Inventory;
@@ -53,6 +52,31 @@ export function Difference({ count, target }: {count:number;target:number}) {
   </span> : <span className="no-target">未設定</span>;
 }
 
+const rowsPerPage = 6;
+
+function StockList({data, place, items, onItem}: {
+  data: Inventory; place: Place; items: Item[]; onItem: Props["onItem"];
+}) {
+  const [page, setPage] = useState(0);
+  const last = Math.max(0, Math.ceil(items.length / rowsPerPage) - 1);
+  const start = Math.min(page, last) * rowsPerPage;
+  return <div className="stock-list">
+    <div className="stock-list-heading"><span>備品</span><span>現在数</span><span>目標</span><span>過不足</span></div>
+    {items.slice(start, start + rowsPerPage).map(i => {
+      const count = countAt(data,place.id,i.id), target = targetAt(data,place.id,i.id);
+      return <button className="stock-row" key={i.id} title={i.name} onClick={()=>onItem(i.id)}>
+        <span>{i.name}</span><b>{num(count)}<small>{i.unit}</small></b><span>{target?num(target):"―"}</span>
+        <Difference count={count} target={target}/>
+      </button>;
+    })}
+    {last>0 && <div className="stock-pages">
+      <button disabled={!start} aria-label={place.name+"の前の備品"} onClick={()=>setPage(Math.min(page,last)-1)}><ChevronLeft size={17}/>前へ</button>
+      <span aria-live="polite">{start+1}–{Math.min(start+rowsPerPage,items.length)} / {items.length}件</span>
+      <button disabled={page>=last} aria-label={place.name+"の次の備品"} onClick={()=>setPage(page+1)}>次へ<ChevronRight size={17}/></button>
+    </div>}
+  </div>;
+}
+
 export default function Dashboard({ data, open, onItem, onPreset, onSettings, exportCSV }: Props) {
   const [itemQuery,setItemQuery] = useState("");
   const [query,setQuery] = useState("");
@@ -80,7 +104,7 @@ export default function Dashboard({ data, open, onItem, onPreset, onSettings, ex
 
   return <>
     <div className="section-heading item-summary-heading">
-      <h2>備品の合計</h2>
+      <h2>備品の合計 <span>{summaryItems.length}種類</span></h2>
       <div className="summary-tools">
         <SearchBox label="備品を検索" value={itemQuery} set={setItemQuery}/>
         <CarouselButtons area={summary} label="備品" size={statCount}/>
@@ -91,21 +115,24 @@ export default function Dashboard({ data, open, onItem, onPreset, onSettings, ex
       {summaryItems.map(i=>{
         const count = data.places.reduce((n,p)=>n+countAt(data,p.id,i.id),0);
         const target = data.places.reduce((n,p)=>n+targetAt(data,p.id,i.id),0);
-        return <button key={i.id} className="stat" onClick={()=>onItem(i.id)}>
-          <Artwork name={i.name}/>
-          <span className="stat-top">{i.name}</span>
-          <span className={"stat-number"+(count>9999 ? " large-count":"")}>{num(count)}<small>{i.unit}</small></span>
+        const occupied = data.places.filter(p=>countAt(data,p.id,i.id)>0).length;
+        return <button key={i.id} className="stat item-stat" title={i.name+"の内訳"} onClick={()=>onItem(i.id)}>
+          <span className="stat-top"><span>{i.name}</span><ChevronRight size={16}/></span>
+          <span className="stat-detail">
+            <span className={"stat-number"+(count>9999 ? " large-count":"")}>{num(count)}<small>{i.unit}</small></span>
+            <span className="occupied"><MapPin size={13}/>{occupied}か所</span>
+          </span>
           <span className="target-line">{target ? <><span>目標 <b>{num(target)}</b>{i.unit}</span><Difference count={count} target={target}/></> : <span>目標未設定</span>}</span>
         </button>;
       })}
       {extra && <>
         <button className="stat places-stat" onClick={onSettings}>
-          <Artwork kind="places"/><span className="stat-top">登録場所</span>
+          <span className="stat-top">登録場所</span>
           <span className="stat-number">{data.places.length}<small>か所</small></span>
           <span className="target-line">場所を管理 <ArrowUpRight size={15}/></span>
         </button>
         <button className="stat presets-stat" onClick={()=>onPreset("")}>
-          <Artwork kind="plans"/><span className="stat-top">保存した事前設定</span>
+          <span className="stat-top">保存した事前設定</span>
           <span className="stat-number">{data.presets?.length ?? 0}<small>件</small></span>
           <span className="target-line">{data.presets?.length ? "確認・適用" : "新しく作成"} <ArrowUpRight size={15}/></span>
         </button>
@@ -155,16 +182,7 @@ export default function Dashboard({ data, open, onItem, onPreset, onSettings, ex
         {places.map(p=><article key={p.id} className="location-card">
           <div className="location-header"><span className="place-icon"><MapPin size={19}/></span><h3>{p.name}</h3>{p.floor&&<span className="floor-badge">{p.floor}</span>}
             <button className="ps-place-open" onClick={()=>onPreset(p.id)} aria-label={p.name+"の事前設定"}><Bookmark size={15}/>事前設定</button></div>
-          <div className="stock-list">
-            <div className="stock-list-heading"><span>備品</span><span>現在数</span><span>目標</span><span>過不足</span></div>
-            {itemsAt(p).map(i=>{
-              const count=countAt(data,p.id,i.id), target=targetAt(data,p.id,i.id);
-              return <button className="stock-row" key={i.id} onClick={()=>onItem(i.id)}>
-                <span>{i.name}</span><b>{num(count)}<small>{i.unit}</small></b><span>{target?num(target):"―"}</span>
-                <Difference count={count} target={target}/>
-              </button>;
-            })}
-          </div>
+          <StockList key={JSON.stringify([find,shortage,floor,place])} data={data} place={p} items={itemsAt(p)} onItem={onItem}/>
           <div className="location-actions">
             <button onClick={()=>open("adjust", p.id)}><SlidersHorizontal size={15}/>個数設定</button>
             <button onClick={()=>open("targets", p.id)}><Target size={15}/>目標設定</button>
