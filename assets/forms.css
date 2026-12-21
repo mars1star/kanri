@@ -1,0 +1,303 @@
+/* Inventory forms share a fixed heading and save action. The fields scroll as one list. */
+dialog:has(> .modal-content) {
+  --form-pad: 24px;
+  --form-height: min(94dvh, calc(100dvh - 32px));
+  width: 544px;
+  max-width: calc(100vw - 32px);
+  max-height: var(--form-height);
+  margin: auto;
+  overflow: hidden;
+  color: var(--ink);
+  background: white;
+}
+dialog.target-dialog:has(.target-matrix) { width: 940px }
+.modal-content {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: auto minmax(0,1fr);
+  max-height: var(--form-height);
+  margin: 0;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+.modal-content .modal-heading,
+.modal-content > h2 {
+  grid-area: 1 / 1;
+  align-self: center;
+  margin: 0;
+}
+.modal-content .modal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  padding: 15px var(--form-pad);
+  border-bottom: 1px solid var(--line);
+}
+.modal-content .modal-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fff0f2;
+  color: #d32339;
+}
+.modal-content .modal-icon svg { width: 21px; height: 21px }
+.modal-content .modal-heading .icon-button {
+  width: 42px;
+  height: 42px;
+  background: #f5f7fa;
+  border: 0;
+  color: #48566c;
+}
+.modal-content .modal-heading .icon-button:hover { background: #e9edf3 }
+.modal-content > h2 {
+  margin-inline: calc(var(--form-pad) + 52px);
+  padding-block: 10px;
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.4;
+  letter-spacing: .015em;
+  overflow-wrap: anywhere;
+}
+.modal-content > fieldset {
+  min-width: 0;
+  min-height: 0;
+  padding: 0 var(--form-pad) 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 52px 0 16px;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.modal-content > fieldset:disabled { opacity: .72 }
+.modal-content fieldset > :first-child { margin-top: 18px }
+.modal-content label {
+  display: block;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+.modal-content fieldset > * + * { margin-top: 16px }
+.modal-content :is(input, select, textarea) {
+  display: block;
+  min-width: 0;
+  margin-top: 6px;
+  color: var(--ink);
+  font-weight: 500;
+}
+.modal-content select { cursor: pointer; text-overflow: ellipsis }
+.modal-content textarea { line-height: 1.6; resize: vertical }
+.modal-content :is(.required, .optional) {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #556379;
+  background: #eef1f6;
+}
+.modal-content .required { color: #be1930; background: #fff0f2 }
+.modal-content :is(.locked-name, .input-help) {
+  display: block;
+  margin: 7px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.modal-content fieldset > label:has(input[readonly]) {
+  display: grid;
+  grid-template-columns: max-content minmax(0,1fr);
+  align-items: center;
+  column-gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: #536176;
+  background: #f5f7fa;
+  font-size: 12px;
+  font-weight: 500;
+}
+.modal-content label:has(input[readonly]) .required { display: none }
+.modal-content label input[readonly] {
+  min-height: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+.modal-content label:has(input[readonly]) .locked-name {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  font-size: 11px;
+}
+.modal-content .route-fields {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 18px minmax(0,1fr);
+  gap: 10px;
+  align-items: center;
+}
+.modal-content .route-fields > svg { color: var(--red); margin-top: 26px }
+.modal-content .batch-list {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.modal-content :is(.batch-head, .batch-row) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) clamp(70px,22%,116px) clamp(88px,28%,128px);
+  gap: 10px;
+  align-items: center;
+  padding: 7px 12px;
+  overflow-wrap: anywhere;
+}
+.modal-content .batch-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: 10px;
+  color: #516078;
+  background: #f5f7fa;
+  border-radius: 11px 11px 0 0;
+  font-size: 12px;
+}
+.modal-content .batch-head b:not(:first-child) { text-align: center }
+.modal-content .batch-row { border-top: 1px solid #e9edf2; font-size: 14px }
+.modal-content .batch-row:last-child { border-radius: 0 0 11px 11px }
+.modal-content .batch-row:focus-within { background: #fff7f8 }
+.modal-content .batch-row small,
+.modal-content .matrix-head small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+.modal-content .batch-row > span:nth-child(2) { text-align: center; font-weight: 600; color: #506077 }
+.modal-content :is(.batch-row, .matrix-row) input {
+  text-align: center;
+  margin: 0;
+  padding: 6px;
+  font-weight: 700;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.modal-content :is(.batch-row, .matrix-row) input::placeholder { font-size: 13px; font-weight: 500 }
+.modal-content :is(.batch-row, .matrix-row) input:not(:placeholder-shown):not([value="0"][placeholder="0"]) {
+  border-color: #ea8994;
+  color: #bb1730;
+  background: #fff7f8;
+}
+.modal-content .target-view-switch {
+  display: flex;
+  gap: 4px;
+  width: min(100%,380px);
+  padding: 4px;
+  border-radius: 11px;
+  background: #edf1f6;
+}
+.modal-content .target-view-switch button {
+  flex: 1;
+  min-height: 42px;
+  padding: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #52627a;
+  border-radius: 8px;
+}
+.modal-content .target-view-switch button[aria-pressed="true"] {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 1px 4px #152a461a;
+}
+.modal-content .target-matrix {
+  --place-width: 142px;
+  --item-width: 112px;
+  overflow: auto;
+  max-height: max(280px, calc(var(--form-height) - 382px));
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  scroll-padding: 66px 0 6px var(--place-width);
+  scrollbar-width: thin;
+}
+.modal-content .matrix-row {
+  display: grid;
+  grid-template-columns: var(--place-width) repeat(var(--matrix-cols),minmax(0,1fr));
+  min-width: calc(var(--place-width) + var(--matrix-cols) * var(--item-width));
+  align-items: center;
+  text-align: center;
+  border-bottom: 1px solid #e9edf2;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.modal-content .matrix-row:last-child { border-bottom: 0 }
+.modal-content .matrix-row > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  padding: 10px 12px;
+  text-align: left;
+  border-right: 1px solid var(--line);
+  background: white;
+}
+.modal-content .matrix-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  color: #516078;
+  background: #f5f7fa;
+}
+.modal-content .matrix-head b { padding: 9px 6px }
+.modal-content .matrix-head b:first-child { background: inherit }
+.modal-content .matrix-row input { width: calc(100% - 14px); margin: 7px }
+.modal-content > :is(.submit, .form-error, .retry-note) { margin: 12px var(--form-pad) 0 }
+.modal-content > .retry-note { color: #795017; font-size: 12px; line-height: 1.55 }
+.modal-content > .submit {
+  min-height: 48px;
+  width: auto;
+  font-size: 15px;
+  margin-top: 16px;
+}
+@media (max-width: 600px) {
+  dialog:has(> .modal-content) {
+    --form-pad: 16px;
+    --form-height: calc(100dvh - 14px - env(safe-area-inset-top));
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    border-radius: 18px 18px 0 0;
+  }
+  .modal-content .modal-heading { padding-block: 10px }
+  .modal-content .modal-heading .icon-button { width: 44px; height: 44px }
+  .modal-content .modal-icon { width: 36px; height: 36px }
+  .modal-content > h2 { font-size: 17px; margin-inline: 62px 65px }
+  .modal-content > fieldset { padding-bottom: 14px }
+  .modal-content fieldset > :first-child { margin-top: 14px }
+  .modal-content fieldset > * + * { margin-top: 13px }
+  .modal-content fieldset > label:has(input[readonly]) { padding: 8px 10px }
+  .modal-content .route-fields { gap: 5px }
+  .modal-content .route-fields select { padding-inline: 6px }
+  .modal-content :is(.batch-head, .batch-row) { padding-inline: 8px; gap: 5px }
+  .modal-content .batch-row { font-size: 13px }
+  .modal-content :is(.batch-row, .matrix-row) input,
+  .modal-content .target-view-switch button { min-height: 44px }
+  .modal-content .target-matrix { --place-width: 94px; --item-width: 100px }
+  .modal-content .matrix-row > :first-child { padding-inline: 8px }
+  .modal-content > .submit { margin-top: 12px }
+}
+@media (max-height: 490px) {
+  .modal-content { overflow-y: auto; padding-bottom: 8px }
+  .modal-content .modal-heading { padding-block: 5px }
+  .modal-content > fieldset { min-height: 114px; padding-bottom: 10px }
+  .modal-content fieldset > :first-child { margin-top: 10px }
+  .modal-content > .submit { min-height: 44px; margin-top: 8px }
+}

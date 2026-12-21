@@ -1,0 +1,213 @@
+/* Standalone member sign-in */
+.sign-in-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: white;
+  color: #121c2d;
+  font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.sign-in-page .si-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  min-height: 510px;
+  background: radial-gradient(ellipse at 48% 46%, #243752 0, #152237 50%, #101928 92%);
+  color: #fff;
+}
+.sign-in-page .si-brand {
+  position: absolute;
+  z-index: 1;
+  left: clamp(32px, 4.1vw, 86px);
+  top: clamp(28px, 6vh, 74px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.sign-in-page .si-brand > span {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  background: #e63546;
+  border-radius: 14px;
+}
+.sign-in-page .si-brand h1 {
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: .065em;
+  line-height: 1.24;
+  margin: 0;
+  color: inherit;
+}
+.sign-in-page .si-brand small {
+  display: block;
+  margin-top: 5px;
+  color: #b7c5d9;
+  font: 600 10px/1.3 Arial, sans-serif;
+  letter-spacing: .17em;
+}
+.sign-in-page .si-art {
+  width: min(100%, 93vh, 840px);
+  height: auto;
+  display: block;
+  margin: 100px 0 0;
+  pointer-events: none;
+}
+.sign-in-page .si-ivory {
+  --box-lid: #f8fbff;
+  --box-front: #dfe7f2;
+  --box-side: #a6b6cc;
+  --box-print: #8293aa;
+}
+.sign-in-page .si-slate {
+  --box-lid: #8da1ba;
+  --box-front: #536885;
+  --box-side: #394c68;
+  --box-print: #b2c2d5;
+}
+.sign-in-page .si-red {
+  --box-lid: #ff6068;
+  --box-front: #f63848;
+  --box-side: #cc1c33;
+  --box-print: #ffadb4;
+}
+.sign-in-page .si-panel {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 50px clamp(32px, 5vw, 92px);
+}
+.sign-in-page .si-inner { width: min(100%, 392px); min-width: 0; }
+.sign-in-page .si-access {
+  color: #516077;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: .04em;
+}
+.sign-in-page .si-access svg { color: #e63546; }
+.sign-in-page .si-panel h2 {
+  margin: 14px 0 0;
+  font-weight: 750;
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.4;
+  color: #121c2d;
+  letter-spacing: .01em;
+}
+.sign-in-page .si-copy {
+  color: #5b687b;
+  font-size: 15px;
+  line-height: 1.9;
+  margin: 14px 0 30px;
+  text-wrap: pretty;
+}
+.sign-in-page .si-error {
+  color: #a5132a;
+  background: #fff1f2;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.7;
+  padding: 12px 14px;
+  margin: 0 0 18px;
+}
+.sign-in-page :is(button, .si-action) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.45;
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+.sign-in-page .si-google {
+  color: #172135;
+  background: white;
+  border-color: #bbc4d1;
+  box-shadow: 0 2px 5px #2437520c;
+}
+.sign-in-page .si-google:hover:enabled { background: #f7f9fc; border-color: #73849a; }
+.sign-in-page .si-action { background: #18263b; color: white; }
+.sign-in-page .si-action:hover { background: #293b57; }
+.sign-in-page .si-alternate {
+  padding-top: 18px;
+  margin-top: 32px;
+  border-top: 1px solid #e3e8ef;
+}
+.sign-in-page .si-switch {
+  min-height: 46px;
+  font-size: 14px;
+  color: #526078;
+  gap: 8px;
+  background: transparent;
+  font-weight: 550;
+}
+.sign-in-page .si-switch:hover:enabled { color: #18263b; background: #f4f6f9; }
+.sign-in-page .si-form { display: grid; gap: 18px; }
+.sign-in-page .si-form label { display: block; font-weight: 650; font-size: 14px; }
+.sign-in-page .si-form input {
+  display: block;
+  width: 100%;
+  margin: 7px 0 0;
+  padding: 11px 13px;
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 400;
+  color: #121c2d;
+  border: 1px solid #c8d0dc;
+  border-radius: 10px;
+  background: white;
+}
+.sign-in-page .si-form input:focus { border-color: #486792; box-shadow: 0 0 0 3px #48679222; }
+.sign-in-page :is(button, a):focus-visible { outline: 3px solid #486792; outline-offset: 3px; }
+.sign-in-page .si-form .si-action { margin-top: 6px; }
+.sign-in-page button:disabled { opacity: .65; cursor: wait; }
+@media (prefers-reduced-motion: no-preference) {
+  .sign-in-page .si-loader { animation: si-spin 1s linear infinite; }
+  @keyframes si-spin { to { transform: rotate(1turn); } }
+}
+@media (max-width: 800px) {
+  .sign-in-page { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .sign-in-page .si-cover {
+    min-height: 0;
+    height: clamp(148px, 38vw, 230px);
+    display: flex;
+    padding: 0 max(22px, calc((100% - 464px) / 2));
+    background: radial-gradient(ellipse at 78% 52%, #243752 0, #152237 55%, #101928 100%);
+  }
+  .sign-in-page .si-brand { position: static; gap: 11px; }
+  .sign-in-page .si-brand > span { width: 40px; height: 40px; border-radius: 11px; }
+  .sign-in-page .si-brand svg { width: 24px; height: 24px; }
+  .sign-in-page .si-brand h1 { font-size: 20px; }
+  .sign-in-page .si-brand small { font-size: 8px; letter-spacing: .13em; margin-top: 4px; }
+  .sign-in-page .si-art {
+    position: absolute;
+    width: min(56%, 296px);
+    right: max(-12px, calc((100% - 500px) / 2));
+    margin: 0;
+    top: 50%;
+    transform: translateY(-48%);
+  }
+  .sign-in-page .si-panel { align-items: start; padding: clamp(38px, 8vh, 82px) 26px 28px; }
+  .sign-in-page .si-panel:has(.si-form) { padding-top: 28px; }
+  .sign-in-page .si-panel h2 { margin-top: 12px; }
+  .sign-in-page .si-copy { margin: 10px 0 24px; font-size: 14px; }
+  .sign-in-page .si-alternate { margin-top: 26px; padding-top: 14px; }
+}
+@media (max-width: 380px) {
+  .sign-in-page .si-panel { padding: 32px 20px 20px; }
+  .sign-in-page .si-brand { gap: 8px; }
+  .sign-in-page .si-art { width: 53%; }
+  .sign-in-page .si-switch { font-size: 13px; }
+}

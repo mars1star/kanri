@@ -155,7 +155,7 @@ export default function Presets({ data, revision, initialPlace, actor, setActor,
           })}
         </>}
         {view.type === "edit" && <>
-          <p className="ps-hint">保存だけでは現在数も目標数も変わりません。<br/>空欄は適用の対象外です。<b>0 にする場合は「0」</b>を入力します。</p>
+          <p className="ps-hint">保存だけでは現在数も目標数も変わりません。<br/>空欄は変更なし。<b>0にするには「0」</b>を入力します。</p>
           <label>設定名<input value={name} maxLength={30} placeholder="例：文化祭の準備日" onChange={e => { setName(e.target.value); setDirty(true); setError(""); }}/></label>
           <div className="ps-bar">
             <div className="ps-switch">
